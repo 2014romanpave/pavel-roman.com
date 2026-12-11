@@ -7,6 +7,7 @@ import { AboutPhoto } from './components/AboutPhoto';
 import { Venom } from './components/Venom';
 import { Secret, tapSecret } from './components/Secret';
 import { Glitch, RotatingQuote, CornerContacts, Dock } from './components/Fx';
+import { RovaDemo } from './components/rova/RovaDemo';
 
 const TAGS: [string, string][] = [['WEB', 'APP'], ['ADS', 'TARGET'], ['BRAND', 'SMM'], ['VIDEO', 'BANNERS']];
 
@@ -31,9 +32,10 @@ const Section = ({ id, title, sub, children }: { id?: string; title: string; sub
 /** Hero visual: set to an image path (e.g. '/img/portrait.webp') to show a real photo instead of the animated gradient. */
 export const HERO_PHOTO: string | null = null;
 
-export default function App({ lang, work }: { lang: Lang; work?: WorkKey }) {
+export default function App({ lang, work, demo }: { lang: Lang; work?: WorkKey; demo?: boolean }) {
   const t = DICT[lang];
   const ui = WORK_UI[lang];
+  if (demo) return <RovaDemo lang={lang} />;
   return (
     <div className="grain page-bg min-h-screen text-stone-300 font-sans font-light selection:bg-white selection:text-black">
       {work ? <WorkPage lang={lang} work={work} /> : (
@@ -106,7 +108,7 @@ export default function App({ lang, work }: { lang: Lang; work?: WorkKey }) {
                       <img src={w.thumb} alt={d.title} width={1440} height={900} loading="lazy" className="absolute left-[8%] top-[12%] w-[84%] rounded-md ring-1 ring-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,.9)] transition-transform duration-[1.2s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-2" />
                       <img src={w.mob} alt="" width={390} height={844} loading="lazy" className="absolute right-[6%] bottom-[-8%] w-[20%] rounded-[12px] ring-[3px] ring-[#0c0b0a] shadow-[0_20px_40px_-10px_rgba(0,0,0,.9)] transition-transform duration-[1.2s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:-translate-y-4" />
                     </>) : (
-                      <img src={w.thumb} alt={d.title} loading="lazy" className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03]" />
+                      <img src={w.thumb} alt={d.title} loading="lazy" className={`absolute inset-0 w-full h-full object-cover ${w.focus ?? ''} transition-transform duration-[1.2s] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.03]`} />
                     )}
                     <span className="absolute left-4 top-4 rounded-full bg-black/40 backdrop-blur px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-stone-300">{ui.label}</span>
                   </div>

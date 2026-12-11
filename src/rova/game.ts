@@ -1,0 +1,217 @@
+/** Arcade state for the ROVA Daily Cup demo. Mutated in place by the canvas loop. */
+
+export type Kind = 'bean' | 'milk' | 'ice' | 'star' | 'burnt';
+export type Tier = 'bronze' | 'silver' | 'gold';
+
+export type Item = {
+  id: number;
+  kind: Kind;
+  x: number;
+  y: number;
+  vy: number;
+  vx: number;
+  rot: number;
+  vr: number;
+  caught: boolean;
+  life: number;
+};
+
+export type Floater = { x: number; y: number; text: string; life: number; color: string };
+export type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; r: number };
+
+export type Game = {
+  time: number;
+  score: number;
+  combo: number;
+  best: number;
+  cup: number;
+  target: number;
+  items: Item[];
+  spawn: number;
+  id: number;
+  floaters: Floater[];
+  parts: Particle[];
+  shake: number;
+  ended: boolean;
+  rng: () => number;
+};
+
+export const DURATION = 30;
+export const SILVER = 260;
+export const GOLD = 920;
+
+const POINTS: Record<Kind, number> = { bean: 15, milk: 25, ice: 35, star: 70, burnt: -45 };
+
+export function tierFor(score: number): Tier {
+  if (score >= GOLD) return 'gold';
+  if (score >= SILVER) return 'silver';
+  return 'bronze';
+}
+
+export function discountFor(tier: Tier): number {
+  if (tier === 'gold') return 25;
+  if (tier === 'silver') return 15;
+  return 10;
+}
+
+export function couponCode(tier: Tier, score: number): string {
+  const p = tier === 'gold' ? 'GLD' : tier === 'silver' ? 'SLV' : 'BRZ';
+  const n = String(1000 + (Math.abs(score * 73 + p.charCodeAt(0)) % 9000)).padStart(4, '0');
+  return `ROVA-${p}-${n}`;
+}
+
+export function comboMult(combo: number): number {
+  return combo >= 5 ? 2 : 1;
+}
+
+function mulberry32(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function kindFor(r: number): Kind {
+  if (r < 0.16) return 'burnt';
+  if (r < 0.23) return 'star';
+  if (r < 0.56) return 'bean';
+  if (r < 0.78) return 'milk';
+  return 'ice';
+}
+
+function pushItem(g: Game, y: number) {
+  const kind = kindFor(g.rng());
+  g.items.push({
+    id: g.id++,
+    kind,
+    x: 0.14 + g.rng() * 0.72,
+    y,
+    vy: 0.28 + g.rng() * 0.08,
+    vx: (g.rng() - 0.5) * 0.05,
+    rot: g.rng() * Math.PI * 2,
+    vr: (g.rng() - 0.5) * 2.4,
+    caught: false,
+    life: 1,
+  });
+}
+
+export function createGame(seed: number): Game {
+  const g: Game = {
+    time: 0,
+    score: 0,
+    combo: 0,
+    best: 0,
+    cup: 0.5,
+    target: 0.5,
+    items: [],
+    spawn: 0.35,
+    id: 1,
+    floaters: [],
+    parts: [],
+    shake: 0,
+    ended: false,
+    rng: mulberry32(seed || 1),
+  };
+  pushItem(g, 0.30);
+  pushItem(g, 0.44);
+  pushItem(g, 0.58);
+  return g;
+}
+
+function burst(g: Game, it: Item, color: string, n: number) {
+  for (let i = 0; i < n; i++) {
+    const a = g.rng() * Math.PI * 2;
+    const s = 0.08 + g.rng() * 0.22;
+    g.parts.push({
+      x: it.x,
+      y: it.y,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s - 0.05,
+      life: 0.45 + g.rng() * 0.25,
+      color,
+      r: 0.004 + g.rng() * 0.006,
+    });
+  }
+}
+
+function floater(g: Game, it: Item, text: string, color: string) {
+  g.floaters.push({ x: it.x, y: it.y, text, life: 0.7, color });
+}
+
+function catchItem(g: Game, it: Item) {
+  it.caught = true;
+  if (it.kind === 'burnt') {
+    g.combo = 0;
+    g.score = Math.max(0, g.score - 45);
+    g.shake = 0.22;
+    floater(g, it, '−45', '#E07A5F');
+    burst(g, it, '#E07A5F', 10);
+    return;
+  }
+  g.combo += it.kind === 'star' ? 2 : 1;
+  if (g.combo > g.best) g.best = g.combo;
+  const pts = POINTS[it.kind] * comboMult(g.combo);
+  g.score += pts;
+  const color = it.kind === 'star' ? '#F0C14A' : '#F5EFE6';
+  floater(g, it, `+${pts}`, color);
+  burst(g, it, color, it.kind === 'star' ? 16 : 8);
+  if (it.kind === 'star') g.shake = 0.08;
+}
+
+/** Advance the simulation by dt seconds. `target` is the desired cup position, 0–1. */
+export function tick(g: Game, dt: number, target: number) {
+  if (g.ended) return;
+  const step = Math.min(Math.max(dt, 0), 0.034);
+  g.time += step;
+  if (g.time >= DURATION) {
+    g.time = DURATION;
+    g.ended = true;
+  }
+  const p = g.time / DURATION;
+  g.target = Math.min(0.88, Math.max(0.12, target));
+  const follow = 1 - Math.exp(-16 * step);
+  g.cup += (g.target - g.cup) * follow;
+  g.shake = Math.max(0, g.shake - step);
+
+  g.spawn -= step;
+  const every = 0.72 - p * 0.22;
+  if (g.spawn <= 0 && g.items.length < 11 && !g.ended) {
+    g.spawn += every;
+    pushItem(g, 0.28);
+  }
+
+  const cupY = 0.785;
+  const half = 0.07;
+  for (const it of g.items) {
+    if (it.caught) {
+      it.life -= step * 3.4;
+      it.x += (g.cup - it.x) * Math.min(1, step * 12);
+      it.y += (cupY + 0.02 - it.y) * Math.min(1, step * 12);
+      continue;
+    }
+    const speed = 1 + p * 0.42;
+    it.y += it.vy * step * speed;
+    it.x += it.vx * step;
+    it.x = Math.min(0.94, Math.max(0.06, it.x));
+    it.rot += it.vr * step;
+    if (it.y > cupY && it.y < cupY + 0.075 && Math.abs(it.x - g.cup) < half) catchItem(g, it);
+  }
+  g.items = g.items.filter((it) => (it.caught ? it.life > 0 : it.y < 1.15));
+
+  for (const f of g.floaters) {
+    f.life -= step;
+    f.y -= step * 0.12;
+  }
+  g.floaters = g.floaters.filter((f) => f.life > 0);
+  for (const part of g.parts) {
+    part.life -= step;
+    part.x += part.vx * step;
+    part.y += part.vy * step;
+    part.vy += step * 0.35;
+  }
+  g.parts = g.parts.filter((part) => part.life > 0);
+}
