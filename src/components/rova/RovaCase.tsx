@@ -5,9 +5,9 @@ import { WORK_UI } from '../../work';
 
 function Buttons({ lang, play, discuss }: { lang: Lang; play: string; discuss: string }) {
   return (
-    <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-      <a href={`/${lang}/demo/rova-daily-cup/`} className="inline-flex rounded-full bg-[#ece6dc] px-5 py-2.5 text-sm text-[#14120f] transition-colors hover:bg-white">{play}</a>
-      <a href={`/${lang}/#contact`} className="inline-flex rounded-full border border-white/20 px-5 py-2.5 text-sm text-white transition-colors hover:border-white/50">{discuss}</a>
+    <div className="mt-8 flex w-full flex-row flex-nowrap items-center gap-2 sm:gap-3">
+      <a href={`/${lang}/demo/rova-daily-cup/`} className="inline-flex shrink-0 whitespace-nowrap rounded-full bg-[#ece6dc] px-2.5 py-2.5 text-sm text-[#14120f] transition-colors hover:bg-white sm:px-5">{play}</a>
+      <a href={`/${lang}/#contact`} className="inline-flex shrink-0 whitespace-nowrap rounded-full border border-white/20 px-2.5 py-2.5 text-sm text-white transition-colors hover:border-white/50 sm:px-5">{discuss}</a>
     </div>
   );
 }
