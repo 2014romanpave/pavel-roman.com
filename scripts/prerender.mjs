@@ -17,7 +17,7 @@ function head(lang, w, demo) {
     const sub = 'demo/rova-daily-cup/';
     const url = `${SITE_URL}/${lang}/${sub}`;
     const alts = LANGS.map((l) => `<link rel="alternate" hreflang="${HTML_LANG[l]}" href="${SITE_URL}/${l}/${sub}" />`).join('\n    ');
-    const img = `${SITE_URL}/img/cases/rova-daily-cup.webp`;
+    const img = `${SITE_URL}/img/cases/rova-hero.jpg`;
     const ld = { '@context': 'https://schema.org', '@type': 'WebApplication', name: 'ROVA Daily Cup', applicationCategory: 'GameApplication', url, image: img, description: m.desc, author: { '@type': 'Person', name: 'Roman Pavel' } };
     return `<title>${esc(m.title)}</title>
     <meta name="description" content="${esc(m.desc)}" />

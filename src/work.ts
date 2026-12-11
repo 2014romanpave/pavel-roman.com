@@ -20,7 +20,7 @@ const C = '/img/cases/';
 const range = (p: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${C}${p}-${a + i}.webp`);
 
 export const WORKS: Work[] = [
-  { key: 'rova', slug: 'rova-daily-cup', thumb: C + 'rova-daily-cup.webp', shots: [], mobs: [], focus: 'object-[center_42%]' },
+  { key: 'rova', slug: 'rova-daily-cup', thumb: C + 'rova-hero.jpg', shots: [], mobs: [], focus: 'object-center' },
   { key: 'mintblister', slug: 'mintblister', url: 'https://mintblister.vercel.app', host: 'mintblister.vercel.app', thumb: C + 'mintblister-desktop.webp', mob: C + 'mintblister-m3.webp', full: C + 'mintblister-full.webp', shots: [], mobs: [C + 'mintblister-owned.webp', C + 'mintblister-m3.webp', C + 'mintblister-th.webp', C + 'mintblister-mobile.webp', C + 'mintblister-m2.webp', C + 'mintblister-m4.webp', C + 'mintblister-m5.webp', C + 'mintblister-public.webp', C + 'mintblister-m7.webp'] },
   { key: 'awto', slug: 'awtonapraw', url: 'https://awtonapraw.pl/', host: 'awtonapraw.pl', thumb: C + 'awtonapraw-desktop.webp', mob: C + 'awtonapraw-mobile.webp', full: C + 'awtonapraw-full.webp', shots: [C + 'awtonapraw-s1.webp', C + 'awtonapraw-s2.webp', C + 'awtonapraw-s3.webp'], mobs: [C + 'awtonapraw-mobile.webp', C + 'awtonapraw-m2.webp', C + 'awtonapraw-m3.webp'] },
   { key: 'tesla', slug: 'teslahub', url: 'https://www.teslahubservice.com/', host: 'teslahubservice.com', behance: 'https://www.behance.net/gallery/213695989/Tesla-HUB-service', thumb: C + 'teslahub-desktop.webp', mob: C + 'teslahub-mobile.webp', full: C + 'teslahub-full.webp', shots: [C + 'teslahub-s1.webp', C + 'teslahub-s2.webp', C + 'teslahub-s3.webp'], mobs: [C + 'teslahub-mobile.webp', C + 'teslahub-m2.webp', C + 'teslahub-m3.webp'],
