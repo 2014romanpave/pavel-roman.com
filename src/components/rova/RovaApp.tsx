@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CONTACTS, type Lang } from '../../i18n';
+import { preloadRovaSprites } from '../../rova/assets';
 import { ROVA_GAME } from '../../rova/copy';
 import { tierFor } from '../../rova/game';
 import { RovaPlay } from './RovaPlay';
@@ -23,6 +24,7 @@ export function RovaApp({ lang, still }: { lang: Lang; still?: 'start' | 'play' 
   const toastTimer = useRef<number | null>(null);
 
   useEffect(() => () => { if (toastTimer.current) window.clearTimeout(toastTimer.current); }, []);
+  useEffect(() => { if (!still) void preloadRovaSprites(); }, [still]);
 
   useEffect(() => {
     if (still) return;

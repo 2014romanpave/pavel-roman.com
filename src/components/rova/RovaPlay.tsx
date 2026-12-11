@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from 'react';
-import { renderFrame } from '../../rova/draw';
+import { preloadRovaSprites } from '../../rova/assets';
+import { makeDust, renderFrame } from '../../rova/draw';
 import { createGame, DURATION, GOLD, tick, type Game } from '../../rova/game';
 
 type HudRefs = {
@@ -54,7 +55,10 @@ export function RovaPlay({
     if (!wrap || !canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    let cancelled = false;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dust = makeDust(reduce ? 10 : 34);
+    const spritesPromise = preloadRovaSprites();
     const g = createGame(seed ?? ((Date.now() ^ Math.floor(Math.random() * 0x100000000)) >>> 0));
     if (warmup > 0) {
       let t = 0;
@@ -81,27 +85,32 @@ export function RovaPlay({
 
     let raf = 0;
     let last = performance.now();
-    const frame = (now: number) => {
+    const frame = (now: number, sprites: Awaited<ReturnType<typeof preloadRovaSprites>>) => {
       const dt = (now - last) / 1000;
       last = now;
+      const rect = wrap.getBoundingClientRect();
+      const aspect = rect.width > 0 ? rect.height / rect.width : 2.16;
       const held = pausedRef.current || document.hidden;
       if (!held && !g.ended) {
         let target = g.target;
         if (keys.left) target -= 1.85 * Math.min(dt, 0.05);
         if (keys.right) target += 1.85 * Math.min(dt, 0.05);
         if (pointer != null) target = pointer;
-        tick(g, dt, target);
+        tick(g, dt, target, aspect);
       }
-      const rect = wrap.getBoundingClientRect();
-      renderFrame(ctx, g, rect.width, rect.height, reduce);
+      renderFrame(ctx, g, rect.width, rect.height, sprites, dust, reduce, held ? 0.016 : dt);
       paintHud(g, hudRef.current);
       if (g.ended && !ended) {
         ended = true;
         onEndRef.current(g.score);
       }
-      raf = requestAnimationFrame(frame);
+      raf = requestAnimationFrame((t) => frame(t, sprites));
     };
-    raf = requestAnimationFrame(frame);
+    void spritesPromise.then((sprites) => {
+      if (cancelled) return;
+      last = performance.now();
+      raf = requestAnimationFrame((t) => frame(t, sprites));
+    });
 
     const xOf = (e: PointerEvent) => {
       const rect = wrap.getBoundingClientRect();
@@ -136,6 +145,7 @@ export function RovaPlay({
     window.addEventListener('keyup', ku);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       wrap.removeEventListener('pointerdown', down);

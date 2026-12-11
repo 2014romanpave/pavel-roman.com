@@ -1,210 +1,223 @@
-import type { Game, Item } from './game';
+import type { RovaSprites } from './assets';
+import { CATCH_Y, CUP_H, type Game, type Kind, type Particle } from './game';
 
-const CREAM = '#F5EFE6';
+export type Dust = { x: number; y: number; r: number; a: number; vy: number; vx: number; tw: number };
 
-function bean(ctx: CanvasRenderingContext2D, r: number, fill: string, crease: string) {
+export function makeDust(n = 32): Dust[] {
+  const out: Dust[] = [];
+  for (let i = 0; i < n; i++) {
+    out.push({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.004 + Math.random() * 0.012,
+      a: 0.12 + Math.random() * 0.38,
+      vy: 0.012 + Math.random() * 0.03,
+      vx: (Math.random() - 0.5) * 0.01,
+      tw: Math.random() * Math.PI * 2,
+    });
+  }
+  return out;
+}
+
+const KIND_IMG: Record<Kind, keyof RovaSprites> = {
+  bean: 'bean',
+  milk: 'milk',
+  ice: 'ice',
+  star: 'star',
+  burnt: 'burnt',
+};
+
+function cover(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h: number) {
+  const ir = img.width / img.height;
+  const cr = w / h;
+  let dw: number;
+  let dh: number;
+  let dx: number;
+  let dy: number;
+  if (ir > cr) {
+    dh = h;
+    dw = h * ir;
+    dx = (w - dw) / 2;
+    dy = 0;
+  } else {
+    dw = w;
+    dh = w / ir;
+    dx = 0;
+    dy = (h - dh) / 2;
+  }
+  ctx.drawImage(img, dx, dy, dw, dh);
+}
+
+function fallbackBlob(ctx: CanvasRenderingContext2D, kind: Kind, r: number) {
+  const fill = kind === 'star' ? '#E2B15A' : kind === 'burnt' ? '#3A1814' : kind === 'milk' ? '#F7F1E6' : kind === 'ice' ? '#E7F4F8' : '#6B3E28';
   ctx.fillStyle = fill;
   ctx.beginPath();
   ctx.ellipse(0, 0, r * 0.72, r, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,.18)';
-  ctx.lineWidth = r * 0.08;
-  ctx.beginPath();
-  ctx.ellipse(-r * 0.18, -r * 0.2, r * 0.22, r * 0.36, -0.5, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = crease;
-  ctx.lineWidth = r * 0.1;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(0, -r * 0.72);
-  ctx.quadraticCurveTo(r * 0.28, 0, 0, r * 0.72);
-  ctx.stroke();
 }
 
-function drawItem(ctx: CanvasRenderingContext2D, it: Item, w: number, h: number) {
-  const x = it.x * w;
-  const y = it.y * h;
-  const base = w * (it.kind === 'star' ? 0.052 : it.kind === 'burnt' ? 0.046 : 0.042);
-  const r = base * (it.caught ? Math.max(0.2, it.life) : 1);
+function drawSprite(ctx: CanvasRenderingContext2D, img: HTMLImageElement | undefined, hPx: number, kind: Kind) {
+  if (!img) {
+    fallbackBlob(ctx, kind, hPx * 0.45);
+    return;
+  }
+  const wPx = hPx * (img.width / img.height);
+  ctx.drawImage(img, -wPx / 2, -hPx / 2, wPx, hPx);
+}
+
+function sparkle(ctx: CanvasRenderingContext2D, r: number) {
+  ctx.beginPath();
+  ctx.moveTo(0, -r);
+  ctx.lineTo(r * 0.22, -r * 0.22);
+  ctx.lineTo(r, 0);
+  ctx.lineTo(r * 0.22, r * 0.22);
+  ctx.lineTo(0, r);
+  ctx.lineTo(-r * 0.22, r * 0.22);
+  ctx.lineTo(-r, 0);
+  ctx.lineTo(-r * 0.22, -r * 0.22);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawParticle(ctx: CanvasRenderingContext2D, part: Particle, w: number, h: number) {
   ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(it.rot);
-  ctx.globalAlpha = it.caught ? Math.max(0, it.life) : 1;
-  if (it.kind === 'bean') bean(ctx, r, '#6B3E28', 'rgba(30,16,10,.55)');
-  else if (it.kind === 'star') {
-    bean(ctx, r, '#E2B15A', 'rgba(90,50,10,.45)');
-    ctx.strokeStyle = '#F8E2A8';
-    ctx.lineWidth = Math.max(1, r * 0.08);
-    for (let i = 0; i < 4; i++) {
-      ctx.rotate(Math.PI / 4);
-      ctx.beginPath();
-      ctx.moveTo(r * 1.15, 0);
-      ctx.lineTo(r * 1.55, 0);
-      ctx.stroke();
-    }
-  } else if (it.kind === 'burnt') {
-    ctx.strokeStyle = 'rgba(224,90,50,.9)';
-    ctx.lineWidth = Math.max(2, r * 0.16);
+  ctx.globalAlpha = Math.max(0, Math.min(1, part.life * 2.2));
+  ctx.translate(part.x * w, part.y * h);
+  ctx.fillStyle = part.color;
+  const rad = part.r * w;
+  if (part.spark) sparkle(ctx, rad * 2.2);
+  else {
     ctx.beginPath();
-    ctx.arc(0, 0, r * 1.35, 0, Math.PI * 2);
-    ctx.stroke();
-    bean(ctx, r * 1.05, '#241410', 'rgba(0,0,0,.5)');
-    ctx.strokeStyle = '#FF8A4A';
-    ctx.lineWidth = Math.max(1.5, r * 0.16);
-    ctx.beginPath();
-    ctx.moveTo(-r * 0.15, -r * 0.55);
-    ctx.lineTo(r * 0.22, 0);
-    ctx.lineTo(-r * 0.05, r * 0.6);
-    ctx.stroke();
-  } else if (it.kind === 'milk') {
-    ctx.fillStyle = '#F7F1E6';
-    ctx.beginPath();
-    ctx.moveTo(0, -r * 1.15);
-    ctx.bezierCurveTo(r * 0.95, -r * 0.2, r * 0.85, r * 0.7, 0, r);
-    ctx.bezierCurveTo(-r * 0.85, r * 0.7, -r * 0.95, -r * 0.2, 0, -r * 1.15);
+    ctx.arc(0, 0, rad, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.65)';
-    ctx.beginPath();
-    ctx.ellipse(-r * 0.22, -r * 0.05, r * 0.18, r * 0.32, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    const s = r * 1.15;
-    ctx.fillStyle = '#E7F4F8';
-    ctx.strokeStyle = 'rgba(255,255,255,.85)';
-    ctx.lineWidth = Math.max(1, r * 0.1);
-    round(ctx, -s, -s * 0.82, s * 2, s * 1.64, s * 0.28);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(150,190,200,.7)';
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.45, -s * 0.2);
-    ctx.lineTo(s * 0.5, -s * 0.2);
-    ctx.moveTo(-s * 0.1, -s * 0.55);
-    ctx.lineTo(-s * 0.1, s * 0.45);
-    ctx.stroke();
   }
   ctx.restore();
 }
 
-function round(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, rad: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + rad, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rad);
-  ctx.arcTo(x + w, y + h, x, y + h, rad);
-  ctx.arcTo(x, y + h, x, y, rad);
-  ctx.arcTo(x, y, x + w, y, rad);
-  ctx.closePath();
-}
-
-function drawCup(ctx: CanvasRenderingContext2D, x: number, y: number, s: number) {
-  const h = s * 1.18;
-  const top = y - h * 0.62;
-  const bot = y + h * 0.38;
-  const topW = s * 0.96;
-  const botW = s * 0.74;
-  const lidY = top + h * 0.14;
-
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,.35)';
-  ctx.beginPath();
-  ctx.ellipse(x, bot + s * 0.08, s * 0.42, s * 0.08, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.beginPath();
-  ctx.moveTo(x - topW / 2, lidY);
-  ctx.lineTo(x + topW / 2, lidY);
-  ctx.lineTo(x + botW / 2, bot);
-  ctx.lineTo(x - botW / 2, bot);
-  ctx.closePath();
-  ctx.fillStyle = CREAM;
-  ctx.fill();
-
-  const sleeveAt = (t: number) => {
-    const yy = lidY + (bot - lidY) * t;
-    const ww = topW + (botW - topW) * t;
-    return { yy, ww };
-  };
-  const a = sleeveAt(0.52);
-  const b = sleeveAt(1);
-  ctx.beginPath();
-  ctx.moveTo(x - a.ww / 2, a.yy);
-  ctx.lineTo(x + a.ww / 2, a.yy);
-  ctx.lineTo(x + b.ww / 2, b.yy);
-  ctx.lineTo(x - b.ww / 2, b.yy);
-  ctx.closePath();
-  ctx.fillStyle = '#5A3828';
-  ctx.fill();
-
-  ctx.fillStyle = '#1A120C';
-  ctx.beginPath();
-  ctx.ellipse(x, lidY, topW / 2.02, s * 0.105, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2C241E';
-  ctx.beginPath();
-  ctx.ellipse(x, lidY - s * 0.02, topW * 0.28, s * 0.04, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.save();
-  ctx.translate(x, lidY + h * 0.22);
-  bean(ctx, s * 0.075, '#3A241C', 'rgba(20,10,6,.45)');
-  ctx.restore();
-
-  ctx.fillStyle = '#F3E6D4';
-  ctx.font = `600 ${Math.max(9, s * 0.095)}px Inter, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('ROVA', x, a.yy + (b.yy - a.yy) * 0.48);
-  ctx.restore();
-}
-
-export function renderFrame(ctx: CanvasRenderingContext2D, g: Game, w: number, h: number, reduce: boolean) {
+export function renderFrame(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  w: number,
+  h: number,
+  sprites: RovaSprites,
+  dust: Dust[],
+  reduce: boolean,
+  dt: number,
+) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = '#16110F';
-  ctx.fillRect(0, 0, w, h);
+  if (sprites.bg) cover(ctx, sprites.bg, w, h);
+  else {
+    ctx.fillStyle = '#16110F';
+    ctx.fillRect(0, 0, w, h);
+  }
 
-  const glowX = g.cup * w;
-  const glowY = h * 0.9;
-  const glow = ctx.createRadialGradient(glowX, glowY, w * 0.02, glowX, glowY, w * 0.42);
-  glow.addColorStop(0, 'rgba(217,138,60,0.34)');
-  glow.addColorStop(1, 'rgba(217,138,60,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, w, h);
+  const step = Math.min(dt, 0.05);
+  for (const mote of dust) {
+    mote.y -= mote.vy * step;
+    mote.x += mote.vx * step;
+    mote.tw += step;
+    if (mote.y < -0.02) mote.y = 1.02;
+    if (mote.x < -0.02) mote.x = 1.02;
+    if (mote.x > 1.02) mote.x = -0.02;
+    const alpha = mote.a * (0.65 + 0.35 * Math.sin(mote.tw * 1.6));
+    const rad = mote.r * w;
+    const grd = ctx.createRadialGradient(mote.x * w, mote.y * h, 0, mote.x * w, mote.y * h, rad);
+    grd.addColorStop(0, `rgba(242, 196, 120, ${alpha})`);
+    grd.addColorStop(1, 'rgba(242, 196, 120, 0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(mote.x * w, mote.y * h, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   ctx.save();
   if (!reduce && g.shake > 0) {
-    const m = g.shake * w * 0.02;
+    const m = g.shake * w * 0.018;
     ctx.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m);
   }
 
-  for (const it of g.items) drawItem(ctx, it, w, h);
-
-  const cupW = w * 0.27;
-  drawCup(ctx, g.cup * w, h * 0.84, cupW);
-
-  ctx.fillStyle = 'rgba(217,138,60,0.9)';
-  ctx.beginPath();
-  ctx.ellipse(g.cup * w, h * 0.9, cupW * 0.55, cupW * 0.1, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(245,239,230,0.25)';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.ellipse(g.cup * w, h * 0.9, cupW * 0.72, cupW * 0.14, 0, 0, Math.PI * 2);
-  ctx.stroke();
-
-  for (const part of g.parts) {
-    ctx.globalAlpha = Math.max(0, part.life * 2);
-    ctx.fillStyle = part.color;
+  const itemH = h * 0.078;
+  for (const it of g.items) {
+    const ih = itemH * (it.kind === 'star' ? 1.22 : it.kind === 'burnt' ? 1.05 : 1) * (it.caught ? Math.max(0.25, it.life) : 1);
+    if (it.y * h + ih * 0.55 > h - 10) continue;
+    if (it.x * w + ih * 0.55 > w - 6 || it.x * w - ih * 0.55 < 6) continue;
+    ctx.save();
+    ctx.translate(it.x * w, it.y * h);
+    ctx.rotate(it.rot);
+    ctx.globalAlpha = it.caught ? Math.max(0, it.life) : 1;
+    if (it.kind === 'star') {
+      const glow = ctx.createRadialGradient(0, 0, ih * 0.1, 0, 0, ih * 0.85);
+      glow.addColorStop(0, 'rgba(246, 214, 130, 0.7)');
+      glow.addColorStop(1, 'rgba(246, 214, 130, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, ih * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (it.kind === 'burnt') {
+      const pulse = 0.35 + 0.3 * Math.sin(g.time * 9);
+      ctx.strokeStyle = `rgba(224, 72, 36, ${pulse})`;
+      ctx.lineWidth = Math.max(2, ih * 0.06);
+      ctx.beginPath();
+      ctx.arc(0, 0, ih * 0.48, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
     ctx.beginPath();
-    ctx.arc(part.x * w, part.y * h, part.r * w, 0, Math.PI * 2);
+    ctx.ellipse(0, ih * 0.42, ih * 0.32, ih * 0.08, 0, 0, Math.PI * 2);
     ctx.fill();
+    drawSprite(ctx, sprites[KIND_IMG[it.kind]], ih, it.kind);
+    ctx.restore();
   }
-  ctx.globalAlpha = 1;
+
+  const cupH = h * CUP_H * (1 - (reduce ? 0 : g.squash * 0.06));
+  const cupW = cupH * (332 / 472) * (1 + (reduce ? 0 : g.squash * 0.08));
+  const cupX = g.cup * w;
+  const cupTop = CATCH_Y * h - cupH * 0.08;
+  ctx.save();
+  ctx.translate(cupX, cupTop + cupH);
+  if (!reduce) ctx.rotate(g.lean);
+  const ped = ctx.createRadialGradient(0, 0, cupW * 0.05, 0, 0, cupW * 0.7);
+  ped.addColorStop(0, 'rgba(217, 138, 60, 0.75)');
+  ped.addColorStop(0.45, 'rgba(217, 138, 60, 0.22)');
+  ped.addColorStop(1, 'rgba(217, 138, 60, 0)');
+  ctx.fillStyle = ped;
+  ctx.beginPath();
+  ctx.ellipse(0, cupH * 0.02, cupW * 0.72, cupW * 0.16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (sprites.cup) ctx.drawImage(sprites.cup, -cupW / 2, -cupH, cupW, cupH);
+  else {
+    ctx.fillStyle = '#F5EFE6';
+    ctx.fillRect(-cupW * 0.32, -cupH * 0.85, cupW * 0.64, cupH * 0.8);
+  }
+  if (g.flash > 0.05) {
+    ctx.globalAlpha = g.flash * 0.85;
+    ctx.strokeStyle = '#F6D98A';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -cupH * 0.55, cupW * 0.42, cupH * 0.46, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  for (const part of g.parts) drawParticle(ctx, part, w, h);
+
+  if (g.flash < -0.04) {
+    const a = Math.min(0.5, -g.flash * 0.55);
+    const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.2, w / 2, h * 0.55, w * 0.85);
+    vig.addColorStop(0, 'rgba(120, 24, 12, 0)');
+    vig.addColorStop(1, `rgba(140, 28, 14, ${a})`);
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, w, h);
+  }
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `600 ${Math.max(13, w * 0.045)}px Inter, sans-serif`;
   for (const f of g.floaters) {
-    ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.8));
+    ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.6));
+    const size = f.text.startsWith('COMBO') ? w * 0.048 : w * 0.055;
+    ctx.font = `700 ${Math.max(14, size)}px Inter, sans-serif`;
     ctx.fillStyle = f.color;
     ctx.fillText(f.text, f.x * w, f.y * h);
   }
