@@ -3,6 +3,7 @@ import type { Kind } from './game';
 export const ROVA_IMG = {
   bg: '/images/rova-game/bg-studio.jpg',
   cup: '/images/rova-game/cup.png',
+  cupOpen: '/images/rova-game/cup-open.png',
   bean: '/images/rova-game/bean.png',
   star: '/images/rova-game/bean-gold.png',
   milk: '/images/rova-game/milk-drop.png',
@@ -11,7 +12,7 @@ export const ROVA_IMG = {
   medal: '/images/rova-game/medal-gold.png',
 } as const;
 
-export type RovaSprites = Partial<Record<Kind | 'cup' | 'bg' | 'medal', HTMLImageElement>>;
+export type RovaSprites = Partial<Record<Kind | 'cup' | 'cupOpen' | 'bg' | 'medal', HTMLImageElement>>;
 
 let pending: Promise<RovaSprites> | null = null;
 

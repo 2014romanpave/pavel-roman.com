@@ -163,16 +163,18 @@ export function renderFrame(
       ctx.arc(0, 0, ih * 0.48, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(0,0,0,.28)';
-    ctx.beginPath();
-    ctx.ellipse(0, ih * 0.42, ih * 0.32, ih * 0.08, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = 'transparent';
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
     drawSprite(ctx, sprites[KIND_IMG[it.kind]], ih, it.kind);
     ctx.restore();
   }
 
+  const cupImg = sprites.cupOpen ?? sprites.cup;
+  const cupRatio = cupImg && cupImg.height > 0 ? cupImg.width / cupImg.height : 332 / 473;
   const cupH = h * CUP_H * (1 - (reduce ? 0 : g.squash * 0.06));
-  const cupW = cupH * (332 / 472) * (1 + (reduce ? 0 : g.squash * 0.08));
+  const cupW = cupH * cupRatio * (1 + (reduce ? 0 : g.squash * 0.08));
   const cupX = g.cup * w;
   const cupTop = CATCH_Y * h - cupH * 0.08;
   ctx.save();
@@ -186,7 +188,7 @@ export function renderFrame(
   ctx.beginPath();
   ctx.ellipse(0, cupH * 0.02, cupW * 0.72, cupW * 0.16, 0, 0, Math.PI * 2);
   ctx.fill();
-  if (sprites.cup) ctx.drawImage(sprites.cup, -cupW / 2, -cupH, cupW, cupH);
+  if (cupImg) ctx.drawImage(cupImg, -cupW / 2, -cupH, cupW, cupH);
   else {
     ctx.fillStyle = '#F5EFE6';
     ctx.fillRect(-cupW * 0.32, -cupH * 0.85, cupW * 0.64, cupH * 0.8);

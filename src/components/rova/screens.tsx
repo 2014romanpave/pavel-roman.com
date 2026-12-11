@@ -204,15 +204,15 @@ export function GameplayStill({ copy }: { copy: RovaGameCopy }) {
         <Hud copy={copy} time="0:18" score="240" progress={240 / GOLD} />
       </div>
       <div className="pointer-events-none absolute inset-x-0 bottom-0 top-[30%]">
-        <img src={ROVA_IMG.bean} alt="" className="absolute left-[14%] top-[4%] w-[18%] -rotate-12 drop-shadow-lg" />
+        <img src={ROVA_IMG.bean} alt="" className="absolute left-[14%] top-[4%] w-[18%] -rotate-12" />
         <img src={ROVA_IMG.star} alt="" className="absolute left-[54%] top-[0%] w-[24%] rotate-6" />
         <img src={ROVA_IMG.milk} alt="" className="absolute left-[40%] top-[16%] w-[12%]" />
-        <img src={ROVA_IMG.ice} alt="" className="absolute left-[18%] top-[32%] w-[16%] rotate-6 drop-shadow" />
-        <img src={ROVA_IMG.ice} alt="" className="absolute right-[12%] top-[30%] w-[16%] -rotate-6 drop-shadow" />
+        <img src={ROVA_IMG.ice} alt="" className="absolute left-[18%] top-[32%] w-[16%] rotate-6" />
+        <img src={ROVA_IMG.ice} alt="" className="absolute right-[12%] top-[30%] w-[16%] -rotate-6" />
         <img src={ROVA_IMG.bean} alt="" className="absolute left-[44%] top-[36%] w-[16%] rotate-3" />
         <img src={ROVA_IMG.burnt} alt="" className="absolute left-[8%] top-[46%] w-[15%] rotate-12" />
         <div className="absolute left-1/2 top-[62%] h-[16%] w-[50%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(217,138,60,.75),transparent)]" />
-        <img src={ROVA_IMG.cup} alt="" className="absolute left-1/2 top-[48%] w-[42%] -translate-x-1/2 drop-shadow-[0_16px_18px_rgba(0,0,0,.4)]" />
+        <img src={ROVA_IMG.cupOpen} alt="" className="absolute left-1/2 top-[48%] w-[42%] -translate-x-1/2" />
       </div>
     </div>
   );

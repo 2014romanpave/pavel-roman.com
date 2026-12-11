@@ -51,7 +51,7 @@ const POINTS: Record<Kind, number> = { bean: 10, milk: 15, ice: 30, star: 50, bu
 
 /** Half the cup's width in normalized x, for a canvas of aspect height/width. */
 export function cupHalfNorm(aspect: number): number {
-  return (CUP_H * aspect * (332 / 472)) / 2;
+  return (CUP_H * aspect * (332 / 473)) / 2;
 }
 
 export function tierFor(score: number): Tier {
