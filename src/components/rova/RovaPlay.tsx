@@ -2,6 +2,7 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { preloadRovaSprites } from '../../rova/assets';
 import { makeDust, renderFrame } from '../../rova/draw';
 import { createGame, DURATION, GOLD, tick, type Game } from '../../rova/game';
+import { playBurnt, playCatch, playGold } from '../../rova/sound';
 
 type HudRefs = {
   time: RefObject<HTMLSpanElement | null>;
@@ -31,11 +32,12 @@ function paintHud(g: Game, hud: HudRefs) {
 }
 
 export function RovaPlay({
-  seed, warmup = 0, paused, hud, onEnd, label,
+  seed, warmup = 0, paused, armed = true, hud, onEnd, label,
 }: {
   seed?: number;
   warmup?: number;
   paused: boolean;
+  armed?: boolean;
   hud: HudRefs;
   onEnd: (score: number) => void;
   label: string;
@@ -43,9 +45,11 @@ export function RovaPlay({
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pausedRef = useRef(paused);
+  const armedRef = useRef(armed);
   const onEndRef = useRef(onEnd);
   const hudRef = useRef(hud);
   pausedRef.current = paused;
+  armedRef.current = armed;
   onEndRef.current = onEnd;
   hudRef.current = hud;
 
@@ -96,7 +100,15 @@ export function RovaPlay({
         if (keys.left) target -= 1.85 * Math.min(dt, 0.05);
         if (keys.right) target += 1.85 * Math.min(dt, 0.05);
         if (pointer != null) target = pointer;
-        tick(g, dt, target, aspect);
+        tick(g, dt, target, aspect, armedRef.current);
+        if (armedRef.current) {
+          for (const ev of g.events) {
+            if (ev.kind === 'gold') playGold();
+            else if (ev.kind === 'burnt') playBurnt();
+            else playCatch(ev.combo);
+          }
+          g.events.length = 0;
+        }
       }
       renderFrame(ctx, g, rect.width, rect.height, sprites, dust, reduce, held ? 0.016 : dt);
       paintHud(g, hudRef.current);

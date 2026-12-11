@@ -143,6 +143,36 @@ export function RovaCase({
         </div>
       </section>
 
+      <section id="rova-chat" className="mt-28 grid gap-10 md:mt-40 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <h2 className="text-2xl font-normal tracking-tight text-white md:text-3xl">{c.chatH}</h2>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-500">{c.chatLead}</p>
+        </div>
+        <div className="md:col-span-8">
+          <div className="overflow-hidden rounded-[22px] bg-[#0e1621] ring-1 ring-white/10">
+            <div className="flex items-center gap-3 bg-[#17212b] px-4 py-3">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-[#D98A3C] text-sm font-semibold text-[#1A120C]" aria-hidden>R</span>
+              <div>
+                <p className="text-sm text-white">{c.chatName}</p>
+                <p className="text-xs text-[#7d8b99]">{c.chatStatus}</p>
+              </div>
+            </div>
+            <ol className="space-y-5 px-4 py-5 md:px-6">
+              {c.chat.map((m) => (
+                <li key={m.k}>
+                  <p className="mb-2 text-[11px] uppercase tracking-[0.16em] text-[#8aa0b4]">{m.k}</p>
+                  <div className="max-w-[34rem] rounded-2xl rounded-tl-md bg-[#182533] px-3.5 py-2.5 text-sm leading-relaxed text-[#e8eef4]">
+                    <p className="whitespace-pre-line">{m.text}</p>
+                    {m.cta && <span className="mt-3 flex items-center justify-center rounded-lg bg-[#2b5278] px-3 py-2 text-center text-sm text-white">{m.cta}</span>}
+                    <p className="mt-1.5 text-right text-[10px] text-[#7d8b99]">{m.time}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
       <section className="mt-28 grid gap-10 md:mt-40 md:grid-cols-12">
         <div className="md:col-span-4">
           <h2 className="text-2xl font-normal tracking-tight text-white md:text-3xl">{c.guardH}</h2>

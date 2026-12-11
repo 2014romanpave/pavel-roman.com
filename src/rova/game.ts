@@ -18,6 +18,7 @@ export type Item = {
 
 export type Floater = { x: number; y: number; text: string; life: number; color: string };
 export type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; r: number; spark?: boolean };
+export type SfxEvent = { kind: 'catch' | 'gold' | 'burnt'; combo: number };
 
 export type Game = {
   time: number;
@@ -34,6 +35,7 @@ export type Game = {
   id: number;
   floaters: Floater[];
   parts: Particle[];
+  events: SfxEvent[];
   shake: number;
   ended: boolean;
   rng: () => number;
@@ -123,17 +125,15 @@ export function createGame(seed: number): Game {
     squash: 0,
     flash: 0,
     items: [],
-    spawn: 0.35,
+    spawn: 0,
     id: 1,
     floaters: [],
     parts: [],
+    events: [],
     shake: 0,
     ended: false,
     rng: mulberry32(seed || 1),
   };
-  pushItem(g, 0.30);
-  pushItem(g, 0.44);
-  pushItem(g, 0.58);
   return g;
 }
 
@@ -168,6 +168,7 @@ function catchItem(g: Game, it: Item) {
     g.flash = -1;
     floater(g, it, '−20', '#FF8A5A');
     burst(g, it, '#E07A4A', 12);
+    g.events.push({ kind: 'burnt', combo: 0 });
     return;
   }
   g.combo += it.kind === 'star' ? 2 : 1;
@@ -183,19 +184,16 @@ function catchItem(g: Game, it: Item) {
   if (it.kind === 'star') {
     g.flash = 1;
     g.shake = 0.06;
+    g.events.push({ kind: 'gold', combo: g.combo });
+  } else {
+    g.events.push({ kind: 'catch', combo: g.combo });
   }
 }
 
-/** Advance the simulation by dt seconds. `target` is the desired cup position, 0–1. `aspect` is height/width. */
-export function tick(g: Game, dt: number, target: number, aspect = 2.16) {
+/** Advance the simulation by dt seconds. `target` is the desired cup position, 0–1. `aspect` is height/width. When `live` is false, only the cup moves. */
+export function tick(g: Game, dt: number, target: number, aspect = 2.16, live = true) {
   if (g.ended) return;
   const step = Math.min(Math.max(dt, 0), 0.034);
-  g.time += step;
-  if (g.time >= DURATION) {
-    g.time = DURATION;
-    g.ended = true;
-  }
-  const p = g.time / DURATION;
   const half = cupHalfNorm(aspect);
   const margin = Math.min(0.42, Math.max(0.16, half * 0.92));
   g.target = Math.min(1 - margin, Math.max(margin, target));
@@ -208,6 +206,13 @@ export function tick(g: Game, dt: number, target: number, aspect = 2.16) {
   g.squash = Math.max(0, g.squash - step * 3.4);
   g.flash *= Math.max(0, 1 - step * 3.2);
   g.shake = Math.max(0, g.shake - step);
+  if (!live) return;
+  g.time += step;
+  if (g.time >= DURATION) {
+    g.time = DURATION;
+    g.ended = true;
+  }
+  const p = g.time / DURATION;
 
   g.spawn -= step;
   const every = 0.72 - p * 0.22;

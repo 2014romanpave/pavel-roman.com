@@ -18,6 +18,8 @@ export type RovaGameCopy = {
   silver: string;
   gold: string;
   pause: string;
+  mute: string;
+  unmute: string;
   resume: string;
   paused: string;
   back: string;
@@ -41,6 +43,7 @@ export type RovaGameCopy = {
 
 export type FlowStep = { t: string; d: string; code?: string };
 export type Bubble = { from: 'bot' | 'guest'; text: string; cta?: string };
+export type ChatNote = { k: string; time: string; text: string; cta?: string };
 export type Pair = { t: string; d: string };
 
 export type RovaCaseCopy = {
@@ -72,6 +75,11 @@ export type RovaCaseCopy = {
   botH: string;
   botLead: string;
   bot: Bubble[];
+  chatH: string;
+  chatLead: string;
+  chatName: string;
+  chatStatus: string;
+  chat: ChatNote[];
   guardH: string;
   guard: string;
   guardItems: string[];
@@ -123,6 +131,8 @@ const enGame: RovaGameCopy = {
   silver: 'Silver',
   gold: 'Gold',
   pause: 'Pause',
+  mute: 'Mute sound',
+  unmute: 'Unmute sound',
   resume: 'Resume',
   paused: 'Paused',
   back: 'Back',
@@ -164,6 +174,8 @@ const ruGame: RovaGameCopy = {
   silver: 'Silver',
   gold: 'Gold',
   pause: 'Пауза',
+  mute: 'Выключить звук',
+  unmute: 'Включить звук',
   resume: 'Дальше',
   paused: 'Пауза',
   back: 'Назад',
@@ -205,6 +217,8 @@ const uaGame: RovaGameCopy = {
   silver: 'Silver',
   gold: 'Gold',
   pause: 'Пауза',
+  mute: 'Вимкнути звук',
+  unmute: 'Увімкнути звук',
   resume: 'Далі',
   paused: 'Пауза',
   back: 'Назад',
@@ -246,6 +260,8 @@ const plGame: RovaGameCopy = {
   silver: 'Silver',
   gold: 'Gold',
   pause: 'Pauza',
+  mute: 'Wycisz',
+  unmute: 'Włącz dźwięk',
   resume: 'Wznów',
   paused: 'Pauza',
   back: 'Wróć',
@@ -317,6 +333,15 @@ const enCase: RovaCaseCopy = {
     { from: 'bot', text: 'This week’s draw is in. Every Gold round that qualified was included.' },
     { from: 'guest', text: '/stop' },
     { from: 'bot', text: 'Messages stop. The game stays available whenever you want it.' },
+  ],
+  chatH: 'In the chat',
+  chatLead: 'The bot keeps the thread after the game: a hello from the cup, the coupon in the chat, and a reminder before it expires.',
+  chatName: 'ROVA Coffee',
+  chatStatus: 'bot',
+  chat: [
+    { k: 'After the QR on the cup', time: '14:02', text: 'You scanned a ROVA cup. Build it in 30 seconds and take a coupon for your next visit.', cta: '▶ Play ROVA Daily Cup' },
+    { k: 'Right after the round', time: '14:03', text: 'Gold tier. 25% off your next latte, valid 48 hours.\nDemo code ROVA-GLD-7041\nShow the QR in the shop.' },
+    { k: '6 hours before it expires', time: '20:02', text: 'Your 25% latte coupon expires tonight. Show the QR at any ROVA bar.' },
   ],
   guardH: 'Counted on the server',
   guard: 'Attempts, scores and coupons live on the server. The phone sends a result. The server decides whether that result can become a coupon.',
@@ -454,6 +479,15 @@ const ruCase: RovaCaseCopy = {
     { from: 'guest', text: '/stop' },
     { from: 'bot', text: 'Сообщения остановлены. Игра по-прежнему открывается, когда захотите.' },
   ],
+  chatH: 'В чате',
+  chatLead: 'Бот держит переписку после игры: приветствие со стаканчика, купон в чате и напоминание до конца срока.',
+  chatName: 'ROVA Coffee',
+  chatStatus: 'бот',
+  chat: [
+    { k: 'После QR на стаканчике', time: '14:02', text: 'Вы отсканировали стакан ROVA. Соберите его за 30 секунд и заберите купон на следующий визит.', cta: '▶ Играть в ROVA Daily Cup' },
+    { k: 'Сразу после раунда', time: '14:03', text: 'Уровень Gold. −25% на следующий латте, действует 48 часов.\nДемо-код ROVA-GLD-7041\nПокажите QR в кофейне.' },
+    { k: 'За 6 часов до конца срока', time: '20:02', text: 'Ваш купон −25% на латте сгорает сегодня вечером. Покажите QR в любой кофейне ROVA.' },
+  ],
   guardH: 'Считает сервер',
   guard: 'Попытки, очки и купоны живут на сервере. Телефон присылает результат. Сервер решает, может ли этот результат стать купоном.',
   guardItems: [
@@ -590,6 +624,15 @@ const uaCase: RovaCaseCopy = {
     { from: 'guest', text: '/stop' },
     { from: 'bot', text: 'Повідомлення зупинено. Гра й далі відкривається, коли захочете.' },
   ],
+  chatH: 'У чаті',
+  chatLead: 'Бот тримає переписку після гри: вітання зі стаканчика, купон у чаті й нагадування до кінця строку.',
+  chatName: 'ROVA Coffee',
+  chatStatus: 'бот',
+  chat: [
+    { k: 'Після QR на стаканчику', time: '14:02', text: 'Ви відсканували стакан ROVA. Зберіть його за 30 секунд і заберіть купон на наступний візит.', cta: '▶ Грати в ROVA Daily Cup' },
+    { k: 'Одразу після раунду', time: '14:03', text: 'Рівень Gold. −25% на наступний лате, діє 48 годин.\nДемо-код ROVA-GLD-7041\nПокажіть QR у кав’ярні.' },
+    { k: 'За 6 годин до кінця строку', time: '20:02', text: 'Ваш купон −25% на лате згорає сьогодні ввечері. Покажіть QR у будь-якій кав’ярні ROVA.' },
+  ],
   guardH: 'Рахує сервер',
   guard: 'Спроби, бали й купони живуть на сервері. Телефон надсилає результат. Сервер вирішує, чи може цей результат стати купоном.',
   guardItems: [
@@ -725,6 +768,15 @@ const plCase: RovaCaseCopy = {
     { from: 'bot', text: 'Losowanie tygodnia jest rozstrzygnięte. Wszedł do niego każdy Gold, który spełnił warunek.' },
     { from: 'guest', text: '/stop' },
     { from: 'bot', text: 'Wiadomości stoją. Gra dalej się otwiera, kiedy tylko chcesz.' },
+  ],
+  chatH: 'Na czacie',
+  chatLead: 'Bot zostaje w wątku po grze: powitanie z kubka, kupon na czacie i przypomnienie przed końcem terminu.',
+  chatName: 'ROVA Coffee',
+  chatStatus: 'bot',
+  chat: [
+    { k: 'Po zeskanowaniu QR na kubku', time: '14:02', text: 'Zeskanowano kubek ROVA. Złóż go w 30 sekund i odbierz kupon na następną wizytę.', cta: '▶ Graj w ROVA Daily Cup' },
+    { k: 'Zaraz po rundzie', time: '14:03', text: 'Poziom Gold. −25% na następne latte, ważny przez 48 godzin.\nKod demo ROVA-GLD-7041\nPokaż QR w kawiarni.' },
+    { k: '6 godzin przed końcem', time: '20:02', text: 'Twój kupon −25% na latte wygasa dziś wieczorem. Pokaż QR w dowolnej kawiarni ROVA.' },
   ],
   guardH: 'Liczy serwer',
   guard: 'Próby, punkty i kupony żyją na serwerze. Telefon wysyła wynik. Serwer decyduje, czy z tego wyniku może powstać kupon.',
