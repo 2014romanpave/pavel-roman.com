@@ -1,20 +1,49 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import handler, { MIN_FILL_MS, asksMessenger, hasLink, isRuOrByPhone, resetHits, sourceAllowed, tooFast } from '../api/contact.ts';
+import handler, { MIN_FILL_MS, asksMessenger, checkLink, hasLink, isRuOrByPhone, resetHits, sourceAllowed, tooFast } from '../api/contact.ts';
 
-const ENV_KEYS = ['TG_BOT_TOKEN', 'TG_CHAT_ID'] as const;
+const ENV_KEYS = ['TG_BOT_TOKEN', 'TG_CHAT_ID', 'GOOGLE_SAFE_BROWSING_KEY'] as const;
 const saved = Object.fromEntries(ENV_KEYS.map((k) => [k, process.env[k]]));
 const TOKEN = 'test-token';
 const CHAT = 'test-chat';
+const SB_KEY = 'test-sb-key';
 
 const RU_BY = '⚠️ Номер РФ/РБ — будь осторожен';
 const MESSENGER = '⚠️ Просят перейти в мессенджер';
+const LINK_WARN = '⚠️ Подозрительная ссылка — не открывай';
+const SB_WARN = '⛔ Вредоносная ссылка (Google Safe Browsing)';
 
 let texts: string[];
+type SbMode = 'off' | 'threat' | 'timeout' | 'error';
 
-function installFetch() {
+function installFetch(mode: SbMode = 'off') {
   globalThis.fetch = (async (url: URL | RequestInfo, opts?: RequestInit) => {
     const u = String(url);
+    if (u.startsWith('https://safebrowsing.googleapis.com/')) {
+      if (mode === 'off') throw new Error('safe browsing was called without a test mode');
+      if (!u.includes(`key=${SB_KEY}`)) throw new Error('safe browsing key mismatch');
+      if (mode === 'timeout') {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(resolve, 10_000);
+          const abort = () => {
+            clearTimeout(timer);
+            const err = new Error('aborted');
+            err.name = 'AbortError';
+            reject(err);
+          };
+          if (opts?.signal?.aborted) abort();
+          else opts?.signal?.addEventListener('abort', abort, { once: true });
+        });
+      }
+      if (mode === 'error') throw new Error('safe browsing down');
+      if (mode === 'threat') {
+        return {
+          ok: true,
+          json: async () => ({ matches: [{ threatType: 'SOCIAL_ENGINEERING', threat: { url: 'https://myshop.com/' } }] }),
+        };
+      }
+      return { ok: true, json: async () => ({}) };
+    }
     const telegram = u.startsWith('https://api.telegram.org/bot') && u.endsWith('/sendMessage') && u.includes(TOKEN);
     if (!telegram) throw new Error('telegram request did not use the test credentials');
     const raw = opts?.body;
@@ -28,6 +57,7 @@ function installFetch() {
 before(() => {
   process.env.TG_BOT_TOKEN = TOKEN;
   process.env.TG_CHAT_ID = CHAT;
+  delete process.env.GOOGLE_SAFE_BROWSING_KEY;
 });
 
 after(() => {
@@ -103,6 +133,8 @@ describe('contact endpoint', { concurrency: false }, () => {
     assert.ok(text.includes(RU_BY));
     assert.ok(text.includes(MESSENGER));
     assert.equal(text.includes('Іноземний номер'), false);
+    assert.equal(text.includes('Подозрительная'), false);
+    assert.equal(text.includes('Вредоносная'), false);
   });
 
   test('a Belarus number is delivered with only the RU/BY warning', async () => {
@@ -145,25 +177,114 @@ describe('contact endpoint', { concurrency: false }, () => {
     assert.equal(asksMessenger('Viber +375291234567'), true);
   });
 
-  test('a lead with a link is dropped and nothing is sent', async () => {
-    const samples = [
-      { ...scam, name: 'https://spam.example', message: 'Потрібен сайт' },
-      { ...scam, message: 'see www.hiberchat.com' },
-      { ...scam, message: 't.me/hiberchat' },
-      { ...scam, message: 'напишіть wa.me/79009035026' },
-      { ...scam, message: '<a href="https://hiberchat.com">book</a>' },
-      { ...scam, message: 'visit hiberchat.com today' },
-      { ...scam, message: 'or hiberchat.net' },
-      { ...scam, message: 'or hiberchat.io' },
-      { ...scam, message: 'or hiberchat.ru' },
-      { ...scam, message: `https://hiber\u200bchat.com` },
-      { ...scam, name: 'test@roman.com', message: 'і ще evil.ru' },
+  test('a normal site in the message is delivered with no link warning', async () => {
+    const out = await posted({
+      name: 'Олена Коваль',
+      contact: '+380 67 123 45 67',
+      message: 'Зараз сайт myshop.com, потрібен редизайн. Також www.hiberchat.com і https://awtonapraw.pl',
+      lang: 'ua',
+      shown: slow(),
+    });
+    assert.equal(out.statusCode, 200);
+    const text = sent();
+    assert.match(text, /myshop\.com/);
+    assert.match(text, /www\.hiberchat\.com/);
+    assert.match(text, /https:\/\/awtonapraw\.pl/);
+    assert.equal(text.includes('[.]'), false);
+    assert.equal(text.includes('hxxp'), false);
+    assert.equal(text.includes(LINK_WARN), false);
+    assert.equal(text.includes(SB_WARN), false);
+    assert.equal(text.includes(RU_BY), false);
+  });
+
+  test('shorteners, IP hosts, punycode and executable links are delivered defanged', async () => {
+    const cases = [
+      { message: 'Ось bit.ly/offer для прикладу', gone: 'bit.ly', kept: 'bit[.]ly/offer', reason: 'сокращатель' },
+      { message: 'Зайдіть http://8.8.8.8/login', gone: 'http://8.8.8.8', kept: 'hxxp://8[.]8[.]8[.]8/login', reason: 'IP-адрес' },
+      { message: 'Домен https://xn--80ak6aa92e.com/a', gone: 'https://xn--80ak6aa92e.com', kept: 'hxxps://xn--80ak6aa92e[.]com/a', reason: 'punycode' },
+      { message: 'Файл http://files.example/setup.exe', gone: 'http://files.example/setup.exe', kept: 'hxxp://files[.]example/setup[.]exe', reason: 'файл .exe' },
     ];
-    for (const body of samples) {
-      const out = await posted(body);
-      assert.equal(out.statusCode, 200, String(body.message));
-      assert.deepEqual(out.body, { ok: true });
-      assert.equal(texts.length, 0);
+    for (const c of cases) {
+      const out = await posted({
+        name: 'Олена Коваль',
+        contact: '+48 600 100 200',
+        message: c.message,
+        lang: 'ua',
+        shown: slow(),
+      });
+      assert.equal(out.statusCode, 200, c.message);
+      const text = sent();
+      assert.equal(text.includes(c.kept), true, c.message);
+      assert.equal(text.includes(c.gone), false, c.message);
+      assert.equal(text.includes(`${LINK_WARN}:`), true, c.message);
+      assert.equal(text.includes(c.reason), true, c.message);
+      assert.equal(text.includes(SB_WARN), false, c.message);
+    }
+  });
+
+  test('other risky links are flagged and official or ordinary domains are not', () => {
+    assert.equal(checkLink('paypal.com').reasons.length, 0);
+    assert.equal(checkLink('https://google.com/search').reasons.length, 0);
+    assert.equal(checkLink('monobank.ua').reasons.length, 0);
+    assert.ok(checkLink('paypal-login.xyz').reasons.some((r) => r.includes('paypal')));
+    assert.ok(checkLink('paypal-login.xyz').reasons.some((r) => r.includes('.xyz')));
+    assert.ok(checkLink('https://user:pass@evil.com').reasons.some((r) => r.includes('@')));
+    assert.ok(checkLink('https://shop.example.ru/page').reasons.some((r) => r.includes('.ru')));
+    assert.ok(checkLink(`http://${'a'.repeat(90)}.com/${'b'.repeat(100)}`).reasons.some((r) => r.includes('длинн')));
+    assert.equal(hasLink('anna@gmail.com'), false);
+  });
+
+  test('a zero-width character does not hide a shortener', async () => {
+    const out = await posted({
+      name: 'Олена Коваль',
+      contact: '+48 600 100 200',
+      message: 'bit\u200b.ly/offer',
+      lang: 'ua',
+      shown: slow(),
+    });
+    assert.equal(out.statusCode, 200);
+    const text = sent();
+    assert.equal(text.includes('bit[.]ly/offer'), true);
+    assert.equal(text.includes('bit.ly'), false);
+    assert.equal(text.includes('\u200b'), false);
+  });
+
+  test('Safe Browsing threat defangs the link; a timeout or error still delivers it', async () => {
+    const lead = {
+      name: 'Олена Коваль',
+      contact: '+380 67 123 45 67',
+      message: 'Наш сайт https://myshop.com зараз.',
+      lang: 'ua',
+      shown: slow(),
+    };
+    process.env.GOOGLE_SAFE_BROWSING_KEY = SB_KEY;
+    try {
+      installFetch('threat');
+      const threat = await posted(lead);
+      assert.equal(threat.statusCode, 200);
+      const threatText = sent();
+      assert.equal(threatText.includes(SB_WARN), true);
+      assert.equal(threatText.includes('hxxps://myshop[.]com'), true);
+      assert.equal(threatText.includes('https://myshop.com'), false);
+      assert.equal(threatText.includes(SB_KEY), false);
+
+      installFetch('timeout');
+      const timed = await posted(lead);
+      assert.equal(timed.statusCode, 200);
+      const timedText = sent();
+      assert.match(timedText, /https:\/\/myshop\.com/);
+      assert.equal(timedText.includes(SB_WARN), false);
+      assert.equal(timedText.includes(LINK_WARN), false);
+
+      installFetch('error');
+      const broken = await posted(lead);
+      assert.equal(broken.statusCode, 200);
+      const brokenText = sent();
+      assert.match(brokenText, /https:\/\/myshop\.com/);
+      assert.equal(brokenText.includes(SB_WARN), false);
+    } finally {
+      delete process.env.GOOGLE_SAFE_BROWSING_KEY;
+      installFetch();
     }
   });
 
