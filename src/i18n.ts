@@ -59,7 +59,7 @@ const ua: Dict = {
       result: ['Сайт запущено та працює як джерело заявок', 'Клієнт може записатися в 2 кліки: форма або дзвінок', 'Реклама веде на конкретні послуги з цінами'],
     },
     tesla: {
-      title: 'EV Spot Service (teslahubservice.com)', tag: 'Дизайн + Webflow · Сервіс електромобілів',
+      title: 'Tesla HUB Service', tag: 'Дизайн + Webflow · Сервіс електромобілів',
       task: 'Сервісу та продажу електромобілів потрібен преміальний сайт під аудиторію власників Tesla.',
       did: ['Повний дизайн з нуля', 'Верстка на Webflow', 'Каталог авто в наявності', 'Блоки послуг: сервіс, детейлінг, запчастини', 'Анімації та адаптив'],
       result: ['Преміальний образ бренду на рівні аудиторії', 'Зрозуміла структура: послуги, авто, контакти', 'Зручно з телефону: адаптивна версія'],
@@ -115,7 +115,7 @@ const ru: Dict = {
       result: ['Сайт запущен и работает как источник заявок', 'Клиент записывается в 2 клика: форма или звонок', 'Реклама ведёт на конкретные услуги с ценами'],
     },
     tesla: {
-      title: 'EV Spot Service (teslahubservice.com)', tag: 'Дизайн + Webflow · Сервис электромобилей',
+      title: 'Tesla HUB Service', tag: 'Дизайн + Webflow · Сервис электромобилей',
       task: 'Сервису и продаже электромобилей нужен был премиальный сайт под аудиторию владельцев Tesla.',
       did: ['Полный дизайн с нуля', 'Вёрстка на Webflow', 'Каталог авто в наличии', 'Блоки услуг: сервис, детейлинг, запчасти', 'Анимации и адаптив'],
       result: ['Премиальный образ бренда на уровне аудитории', 'Понятная структура: услуги, авто, контакты', 'Удобно с телефона: адаптивная версия'],
@@ -171,7 +171,7 @@ const pl: Dict = {
       result: ['Strona działa jako źródło zgłoszeń', 'Klient umawia wizytę w 2 kliknięcia', 'Reklamy prowadzą do konkretnych usług z cenami'],
     },
     tesla: {
-      title: 'EV Spot Service (teslahubservice.com)', tag: 'Projekt + Webflow · Serwis aut elektrycznych',
+      title: 'Tesla HUB Service', tag: 'Projekt + Webflow · Serwis aut elektrycznych',
       task: 'Serwis i sprzedaż aut elektrycznych potrzebowały strony premium dla właścicieli Tesli.',
       did: ['Pełny projekt od zera', 'Wdrożenie w Webflow', 'Katalog aut dostępnych od ręki', 'Sekcje usług: serwis, detailing, części', 'Animacje i wersja mobilna'],
       result: ['Wizerunek premium dopasowany do klientów', 'Jasna struktura: usługi, auta, kontakt', 'Wygodna na telefonie: pełna wersja mobilna'],
@@ -228,7 +228,7 @@ const en: Dict = {
       result: ['Live site working as a lead source', 'Customers book in 2 clicks: form or call', 'Ads lead to specific services with prices'],
     },
     tesla: {
-      title: 'EV Spot Service (teslahubservice.com)', tag: 'Design + Webflow · EV service',
+      title: 'Tesla HUB Service', tag: 'Design + Webflow · EV service',
       task: 'An EV service and dealership needed a premium website for Tesla owners.',
       did: ['Full design from scratch', 'Built in Webflow', 'In-stock car catalogue', 'Service sections: maintenance, detailing, parts', 'Animations and responsive layout'],
       result: ['Premium brand image matching the audience', 'Clear structure: services, cars, contact', 'Mobile-friendly: fully responsive'],
