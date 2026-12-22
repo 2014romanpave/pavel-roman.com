@@ -1,6 +1,6 @@
 import { DICT, type Lang } from './i18n';
 import { rovaCard } from './rova/copy';
-export type WorkKey = 'rova' | 'mintblister' | 'awto' | 'tesla' | 'glow' | 'reserba' | 'garcinia';
+export type WorkKey = 'nuk' | 'rova' | 'mintblister' | 'awto' | 'tesla' | 'glow' | 'reserba' | 'garcinia';
 export type CaseBlock = { t: string; d: string };
 export type PremiumCase = {
   hook: string; lead: string; role: string;
@@ -20,6 +20,7 @@ const C = '/img/cases/';
 const range = (p: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${C}${p}-${a + i}.webp`);
 
 export const WORKS: Work[] = [
+  { key: 'nuk', slug: 'nuk', url: 'https://nuk-coin.vercel.app/', host: 'nuk-coin.vercel.app', thumb: C + 'nuk-desktop.webp', mob: C + 'nuk-mobile.webp', full: C + 'nuk-full.webp', shots: [C + 'nuk-s1.webp', C + 'nuk-s2.webp', C + 'nuk-s3.webp'], mobs: [C + 'nuk-mobile.webp', C + 'nuk-m2.webp', C + 'nuk-m3.webp'] },
   { key: 'rova', slug: 'rova-daily-cup', thumb: C + 'rova-hero.jpg', shots: [], mobs: [], focus: 'object-center' },
   { key: 'mintblister', slug: 'mintblister', url: 'https://mintblister.vercel.app', host: 'mintblister.vercel.app', thumb: C + 'mintblister-desktop.webp', mob: C + 'mintblister-m3.webp', full: C + 'mintblister-full.webp', shots: [], mobs: [C + 'mintblister-owned.webp', C + 'mintblister-m3.webp', C + 'mintblister-th.webp', C + 'mintblister-mobile.webp', C + 'mintblister-m2.webp', C + 'mintblister-m4.webp', C + 'mintblister-m5.webp', C + 'mintblister-public.webp', C + 'mintblister-m7.webp'] },
   { key: 'awto', slug: 'awtonapraw', url: 'https://awtonapraw.pl/', host: 'awtonapraw.pl', thumb: C + 'awtonapraw-desktop.webp', mob: C + 'awtonapraw-mobile.webp', full: C + 'awtonapraw-full.webp', shots: [C + 'awtonapraw-s1.webp', C + 'awtonapraw-s2.webp', C + 'awtonapraw-s3.webp'], mobs: [C + 'awtonapraw-mobile.webp', C + 'awtonapraw-m2.webp', C + 'awtonapraw-m3.webp'] },
@@ -34,7 +35,141 @@ export const WORKS: Work[] = [
 ];
 export const workBySlug = (s: string) => WORKS.find((w) => w.slug === s);
 
-const NEW: Record<'mintblister' | 'glow' | 'reserba' | 'garcinia', Record<Lang, CaseText>> = {
+const NEW: Record<'nuk' | 'mintblister' | 'glow' | 'reserba' | 'garcinia', Record<Lang, CaseText>> = {
+  nuk: {
+    ua: {
+      title: 'NUK', tag: 'Бренд і веб · Web3-стартап',
+      task: 'Три секунди: або в проєкту є обличчя, або його прогортають. NUK перетворює іронічну ідею мемкоїна на цілісний візуальний світ.',
+      did: ['Обличчя, яке запам’ятовують', 'Скрол як сценарій', 'Мобільний без компромісів'],
+      result: ['Упізнаваність із першого екрана', 'Довіра, яку дає цілісна система', 'Клік, до якого веде сама історія'],
+      premium: {
+        hook: 'Три секунди. Або в проєкту є обличчя, або його прогортають.',
+        lead: 'NUK — це спроба перетворити іронічну ідею мемкоїна на цілісний візуальний світ. Сторінка не пояснює проєкт нудними блоками — вона затягує всередину і сама підводить до дії.',
+        role: 'Бренд-ідеологія, характер маскота, візуальна мова, постановка руху і запуск інтерактивного сайту під ключ — від ідеї до живого екрана.',
+        problemL: 'Три секунди',
+        problem: 'Шаблонний запуск втрачає людину раніше, ніж вона встигає прочитати пропозицію. Той самий темний екран, ті самі картки, жодного обличчя. Увага йде, і пропозиція так і лишається непрочитаною.',
+        solutionL: 'Ідеологія NUK',
+        solution: 'Іронія мемкоїна стає живим світом із характером. Замість сухих блоків — обличчя, рух і історія, яка тримає до кульмінації. Проєкт перестає бути ще однією криптосторінкою і починає відчуватися продуктом, у який хочеться увійти.',
+        featuresL: 'Що змушує лишитись',
+        features: [
+          { t: 'Обличчя, яке запам’ятовують', d: 'Замість безликого 3D у бренду є свій анімований маскот. Він живе на першому екрані і в блоці About, а на десктопі відлітає при наведенні. Це живий бренд, а не черговий рендер.' },
+          { t: 'Скрол як сценарій', d: 'Сторінка набирає хід угору, до кульмінації FLIP THE MARKET. Монети складаються в стопку під час скролу, текст з’являється в ритмі читання і сам веде до кнопки.' },
+          { t: 'Мобільний без компромісів', d: 'Саме сюди приходить більша частина трафіку запуску. Текст обтікає силует маскота, рух лишається плавним і на десктопі, і в Safari на iOS. Той самий ефект на телефоні, без обрізання і без гальм.' },
+        ],
+        designL: 'Чому це працює',
+        decisions: [
+          { t: 'Упізнаваність із першого екрана', d: 'Бренд із власним характером одразу вирізняється серед десятків шаблонних конкурентів і лишається в пам’яті.' },
+          { t: 'Цілісна система, а не набір екранів', d: 'Коли ідеологія, візуальна мова, рух і інтерфейс служать одній ідеї, запуск із першого дня виглядає як зрілий лідер категорії і одразу викликає довіру.' },
+          { t: 'Природний шлях до дії', d: 'JOIN FAIRLAUNCH стоїть у кульмінації історії, а не всередині порожнього шаблону. Тому клік відчувається природним продовженням.' },
+        ],
+        note: 'Ідея, характер і інтерфейс говорять одним голосом — тому запуск запам’ятовують.',
+        resultL: 'Що отримує бренд',
+        stack: 'Запуск, який неможливо сплутати з шаблоном: обличчя, сценарій і кнопка в одній історії.',
+        close: 'Потрібен запуск, який неможливо сплутати з шаблоном?',
+        ctaT: 'Дивитись NUK',
+        ctaC: 'Хочу такий сайт',
+      },
+    },
+    ru: {
+      title: 'NUK', tag: 'Бренд и веб · Web3-стартап',
+      task: 'Три секунды: или у проекта есть лицо, или его пролистывают. NUK превращает ироничную идею мемкоина в цельный визуальный мир.',
+      did: ['Лицо, которое запоминают', 'Скролл как сценарий', 'Мобильный без компромиссов'],
+      result: ['Узнаваемость с первого экрана', 'Доверие, которое даёт цельная система', 'Клик, к которому ведёт сама история'],
+      premium: {
+        hook: 'Три секунды. Или у проекта есть лицо, или его пролистывают.',
+        lead: 'NUK — это попытка превратить ироничную идею мемкоина в цельный визуальный мир. Страница не объясняет проект скучными блоками — она затягивает внутрь и сама подводит к действию.',
+        role: 'Бренд-идеология, характер маскота, визуальный язык, постановка движения и запуск интерактивного сайта под ключ — от идеи до живого экрана.',
+        problemL: 'Три секунды',
+        problem: 'Шаблонный запуск теряет человека раньше, чем тот успевает прочитать оффер. Тот же тёмный экран, те же карточки, никакого лица. Внимание уходит, и предложение так и остаётся непрочитанным.',
+        solutionL: 'Идеология NUK',
+        solution: 'Ирония мемкоина становится живым миром с характером. Вместо сухих блоков — лицо, движение и история, которая держит до кульминации. Проект перестаёт быть ещё одной криптостраницей и начинает ощущаться продуктом, в который хочется войти.',
+        featuresL: 'Что заставляет остаться',
+        features: [
+          { t: 'Лицо, которое запоминают', d: 'Вместо безликого 3D у бренда свой анимированный маскот. Он живёт на первом экране и в блоке About, а на десктопе улетает при наведении. Это живой бренд, а не очередной рендер.' },
+          { t: 'Скролл как сценарий', d: 'Страница набирает ход вверх, к кульминации FLIP THE MARKET. Монеты складываются в стопку по мере скролла, текст появляется в ритме чтения и сам ведёт к кнопке.' },
+          { t: 'Мобильный без компромиссов', d: 'Именно сюда приходит большая часть трафика запуска. Текст обтекает силуэт маскота, движение остаётся плавным и на десктопе, и в Safari на iOS. Тот же эффект на телефоне, без обрезки и без тормозов.' },
+        ],
+        designL: 'Почему это работает',
+        decisions: [
+          { t: 'Узнаваемость с первого экрана', d: 'Бренд со своим характером сразу выделяется среди десятков шаблонных конкурентов и остаётся в памяти.' },
+          { t: 'Цельная система, а не набор экранов', d: 'Когда идеология, визуальный язык, движение и интерфейс служат одной идее, запуск с первого дня выглядит как зрелый лидер категории и сразу вызывает доверие.' },
+          { t: 'Естественный путь к действию', d: 'JOIN FAIRLAUNCH стоит в кульминации истории, а не внутри пустого шаблона. Поэтому клик ощущается естественным продолжением.' },
+        ],
+        note: 'Идея, характер и интерфейс говорят одним голосом — поэтому запуск запоминают.',
+        resultL: 'Что получает бренд',
+        stack: 'Запуск, который невозможно спутать с шаблоном: лицо, сценарий и кнопка в одной истории.',
+        close: 'Нужен запуск, который невозможно спутать с шаблоном?',
+        ctaT: 'Смотреть NUK',
+        ctaC: 'Хочу такой сайт',
+      },
+    },
+    pl: {
+      title: 'NUK', tag: 'Marka i strona · Startup Web3',
+      task: 'Trzy sekundy: albo projekt ma twarz, albo się go przewija. NUK zamienia ironiczny pomysł na memecoina w spójny świat wizualny.',
+      did: ['Twarz, którą się zapamiętuje', 'Przewijanie jak scenariusz', 'Mobile bez kompromisów'],
+      result: ['Rozpoznawalność od pierwszego ekranu', 'Zaufanie, które daje spójny system', 'Kliknięcie, do którego prowadzi sama historia'],
+      premium: {
+        hook: 'Trzy sekundy. Albo projekt ma twarz, albo się go przewija.',
+        lead: 'NUK to próba zamiany ironicznego pomysłu na memecoina w spójny świat wizualny. Strona nie tłumaczy projektu nudnymi blokami — wciąga do środka i sama prowadzi do działania.',
+        role: 'Ideologia marki, charakter maskotki, język wizualny, reżyseria ruchu i uruchomienie interaktywnej strony pod klucz — od pomysłu do żywego ekranu.',
+        problemL: 'Trzy sekundy',
+        problem: 'Szablonowy start traci człowieka, zanim ten zdąży przeczytać ofertę. Ten sam ciemny ekran, te same karty, zero twarzy. Uwaga ucieka, a oferta zostaje nieprzeczytana.',
+        solutionL: 'Ideologia NUK',
+        solution: 'Ironia memecoina staje się żywym światem z charakterem. Zamiast suchych bloków — twarz, ruch i historia, która trzyma aż do kulminacji. Projekt przestaje być kolejną stroną krypto i zaczyna działać jak produkt, do którego chce się wejść.',
+        featuresL: 'Co każe zostać',
+        features: [
+          { t: 'Twarz, którą się zapamiętuje', d: 'Zamiast bezosobowego 3D marka ma własną animowaną maskotkę. Żyje na pierwszym ekranie i w sekcji About, a na desktopie odlatuje po najechaniu. To żywa marka, a nie kolejny render.' },
+          { t: 'Przewijanie jak scenariusz', d: 'Strona nabiera tempa w górę, ku kulminacji FLIP THE MARKET. Monety układają się w stos podczas przewijania, tekst pojawia się w rytmie czytania i sam prowadzi do przycisku.' },
+          { t: 'Mobile bez kompromisów', d: 'Właśnie tu trafia większość ruchu przy starcie. Tekst opływa sylwetkę maskotki, a ruch zostaje płynny i na desktopie, i w Safari na iOS. Ten sam efekt na telefonie, bez ucięcia i bez zacięć.' },
+        ],
+        designL: 'Dlaczego to działa',
+        decisions: [
+          { t: 'Rozpoznawalność od pierwszego ekranu', d: 'Marka z własnym charakterem od razu wyróżnia się na tle dziesiątek szablonowych konkurentów i zostaje w pamięci.' },
+          { t: 'Spójny system, a nie zestaw ekranów', d: 'Gdy ideologia, język wizualny, ruch i interfejs służą jednej idei, start od pierwszego dnia wygląda jak dojrzały lider kategorii i od razu budzi zaufanie.' },
+          { t: 'Naturalna droga do działania', d: 'JOIN FAIRLAUNCH stoi w kulminacji historii, a nie wewnątrz pustego szablonu. Dlatego kliknięcie jest naturalnym ciągiem dalszym.' },
+        ],
+        note: 'Pomysł, charakter i interfejs mówią jednym głosem — dlatego start zostaje w pamięci.',
+        resultL: 'Co dostaje marka',
+        stack: 'Start, którego nie da się pomylić z szablonem: twarz, scenariusz i przycisk w jednej historii.',
+        close: 'Potrzebujesz startu, którego nie da się pomylić z szablonem?',
+        ctaT: 'Zobacz NUK',
+        ctaC: 'Chcę taką stronę',
+      },
+    },
+    en: {
+      title: 'NUK', tag: 'Brand & web · Web3 startup',
+      task: 'Three seconds: a project has a face, or it gets scrolled past. NUK turns an ironic memecoin idea into one visual world.',
+      did: ['A face people remember', 'Scroll as a script', 'Mobile, with nothing given up'],
+      result: ['Recognition from the first screen', 'Trust that comes from one system', 'A click the story itself leads to'],
+      premium: {
+        hook: 'Three seconds. A project has a face, or it gets scrolled past.',
+        lead: 'NUK is an attempt to turn an ironic memecoin idea into one visual world. The page does not explain the project in dull blocks. It pulls the visitor in and leads them to the action.',
+        role: 'Brand ideology, the character of the mascot, the visual language, the direction of motion, and a turnkey interactive site — from the idea to a live screen.',
+        problemL: 'Three seconds',
+        problem: 'A template launch loses the visitor before the offer is even read. The same dark screen, the same cards, no face. Attention leaves, and the offer stays unread.',
+        solutionL: 'The NUK ideology',
+        solution: 'The irony of the memecoin becomes a living world with a character. Instead of dry blocks: a face, motion, and a story that holds through to the climax. The project stops being another crypto page and starts to feel like a product worth entering.',
+        featuresL: 'What makes them stay',
+        features: [
+          { t: 'A face people remember', d: 'Instead of faceless 3D, the brand has its own animated mascot. It lives on the first screen and in About, and on desktop it flies off on hover. A living brand, not another render.' },
+          { t: 'Scroll as a script', d: 'The page gathers pace upward, into the FLIP THE MARKET climax. Coins stack as the page moves, and the copy arrives at a reading rhythm that leads to the button.' },
+          { t: 'Mobile, with nothing given up', d: 'This is where most launch traffic lands. The copy flows around the mascot, and the motion stays smooth on desktop and in Safari on iOS. The same effect on a phone, with the character intact and no drag.' },
+        ],
+        designL: 'Why this works',
+        decisions: [
+          { t: 'Recognition from the first screen', d: 'A brand with its own character stands out at once against dozens of template competitors and stays memorable.' },
+          { t: 'One system, not a set of screens', d: 'When ideology, visual language, motion, and interface serve one idea, a launch looks like a mature category leader from day one and earns trust immediately.' },
+          { t: 'A natural path to the action', d: 'JOIN FAIRLAUNCH sits at the climax of the story, not inside an empty template. The click feels like the natural next step.' },
+        ],
+        note: 'The idea, the character, and the interface speak with one voice, so the launch is remembered.',
+        resultL: 'What the brand gets',
+        stack: 'A launch that cannot be mistaken for a template: a face, a script, and a button in one story.',
+        close: 'Need a launch that cannot be mistaken for a template?',
+        ctaT: 'See NUK',
+        ctaC: 'Want a site like this',
+      },
+    },
+  },
   mintblister: {
     ua: {
       title: 'MintBlister', tag: 'Telegram Mini App · Hot Wheels / Matchbox',
