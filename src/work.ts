@@ -1,6 +1,6 @@
 import { DICT, type Lang } from './i18n';
 import { rovaCard } from './rova/copy';
-export type WorkKey = 'rova' | 'mintblister' | 'awto' | 'tesla' | 'glow' | 'reserba' | 'garcinia';
+export type WorkKey = 'nuk' | 'rova' | 'mintblister' | 'awto' | 'tesla' | 'glow' | 'reserba' | 'garcinia';
 export type CaseBlock = { t: string; d: string };
 export type PremiumCase = {
   hook: string; lead: string; role: string;
@@ -20,6 +20,7 @@ const C = '/img/cases/';
 const range = (p: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${C}${p}-${a + i}.webp`);
 
 export const WORKS: Work[] = [
+  { key: 'nuk', slug: 'nuk', url: 'https://nuk-concept-demo.vercel.app/', host: 'nuk-concept-demo.vercel.app', thumb: C + 'nuk-desktop.webp', mob: C + 'nuk-mobile.webp', full: C + 'nuk-full.webp', shots: [C + 'nuk-s1.webp', C + 'nuk-s2.webp', C + 'nuk-s3.webp'], mobs: [C + 'nuk-mobile.webp', C + 'nuk-m2.webp', C + 'nuk-m3.webp'] },
   { key: 'rova', slug: 'rova-daily-cup', thumb: C + 'rova-hero.jpg', shots: [], mobs: [], focus: 'object-center' },
   { key: 'mintblister', slug: 'mintblister', url: 'https://mintblister.vercel.app', host: 'mintblister.vercel.app', thumb: C + 'mintblister-desktop.webp', mob: C + 'mintblister-m3.webp', full: C + 'mintblister-full.webp', shots: [], mobs: [C + 'mintblister-owned.webp', C + 'mintblister-m3.webp', C + 'mintblister-th.webp', C + 'mintblister-mobile.webp', C + 'mintblister-m2.webp', C + 'mintblister-m4.webp', C + 'mintblister-m5.webp', C + 'mintblister-public.webp', C + 'mintblister-m7.webp'] },
   { key: 'awto', slug: 'awtonapraw', url: 'https://awtonapraw.pl/', host: 'awtonapraw.pl', thumb: C + 'awtonapraw-desktop.webp', mob: C + 'awtonapraw-mobile.webp', full: C + 'awtonapraw-full.webp', shots: [C + 'awtonapraw-s1.webp', C + 'awtonapraw-s2.webp', C + 'awtonapraw-s3.webp'], mobs: [C + 'awtonapraw-mobile.webp', C + 'awtonapraw-m2.webp', C + 'awtonapraw-m3.webp'] },
@@ -34,7 +35,81 @@ export const WORKS: Work[] = [
 ];
 export const workBySlug = (s: string) => WORKS.find((w) => w.slug === s);
 
-const NEW: Record<'mintblister' | 'glow' | 'reserba' | 'garcinia', Record<Lang, CaseText>> = {
+const NEW: Record<'nuk' | 'mintblister' | 'glow' | 'reserba' | 'garcinia', Record<Lang, CaseText>> = {
+  nuk: {
+    ua: {
+      title: 'NUK', tag: 'Бренд і веб · Web3-стартап',
+      task: 'Мемкоїн-стартапу потрібен був не черговий криптошаблон, а сайт із характером: іронічна ідеологія бренду зчитується з першого екрана і веде до запуску.',
+      did: [
+        'Єдиний бренд- і вебдизайнер у команді з чотирьох: разом із трьома розробниками, від ідеології й маскота до запуску',
+        'Маскот у центрі композиції: зациклена анімація в Hero й About, на десктопі персонаж відлітає при наведенні курсора',
+        'Скрол угору до кульмінації FLIP THE MARKET і стопка монет у токеноміці',
+        'Текст друкарською машинкою та нижня навігація з матового скла',
+        'На мобільному текст обтікає персонажа',
+        'Вікно JOIN FAIRLAUNCH як крок до запуску',
+        'Анімація у WebM і анімований WebP для Safari та iOS',
+      ],
+      result: [
+        'Бренд зі своїм характером, а не ще один криптолендінг',
+        'Інтерфейс, який команда довела до запуску',
+        'Рух і візуальний світ відкриті на живому сайті',
+      ],
+    },
+    ru: {
+      title: 'NUK', tag: 'Бренд и веб · Web3-стартап',
+      task: 'Мемкоин-стартапу нужен был не очередной криптошаблон, а сайт с характером: ироничная идеология бренда считывается с первого экрана и ведёт к запуску.',
+      did: [
+        'Единственный бренд- и веб-дизайнер в команде из четырёх: вместе с тремя разработчиками, от идеологии и маскота до запуска',
+        'Маскот в центре композиции: зацикленная анимация в Hero и About, на десктопе персонаж улетает при наведении',
+        'Скролл вверх к кульминации FLIP THE MARKET и стопка монет в токеномике',
+        'Текст печатной машинкой и нижняя навигация из матового стекла',
+        'На мобильном текст обтекает персонажа',
+        'Окно JOIN FAIRLAUNCH как шаг к запуску',
+        'Анимация в WebM и анимированный WebP для Safari и iOS',
+      ],
+      result: [
+        'Бренд со своим характером, а не ещё один криптолендинг',
+        'Интерфейс, который команда довела до запуска',
+        'Движение и визуальный мир открыты на живом сайте',
+      ],
+    },
+    pl: {
+      title: 'NUK', tag: 'Marka i strona · Startup Web3',
+      task: 'Startup memecoinowy potrzebował nie kolejnego szablonu krypto, tylko strony z charakterem: ironiczna ideologia marki jest czytelna od pierwszego ekranu i prowadzi do startu.',
+      did: [
+        'Jedyny projektant marki i strony w czteroosobowym zespole: razem z trzema developerami, od ideologii i maskotki do startu',
+        'Maskotka w centrum kompozycji: animacja w pętli w Hero i About, na desktopie postać odlatuje po najechaniu',
+        'Przewijanie w górę do kulminacji FLIP THE MARKET i stos monet w sekcji tokenomiki',
+        'Tekst pisany jak na maszynie i dolna nawigacja z matowego szkła',
+        'Na mobile tekst opływa maskotkę',
+        'Okno JOIN FAIRLAUNCH jako krok do startu',
+        'Animacja WebM i animowany WebP dla Safari i iOS',
+      ],
+      result: [
+        'Marka z własnym charakterem, a nie kolejny landing krypto',
+        'Interfejs, który zespół doprowadził do startu',
+        'Ruch i świat wizualny otwarte na żywej stronie',
+      ],
+    },
+    en: {
+      title: 'NUK', tag: 'Brand & web · Web3 startup',
+      task: 'The memecoin startup needed more than another crypto template: a site with character, where the brand\'s ironic ideology reads from the first screen and carries through to launch.',
+      did: [
+        'Sole brand and web designer in a four-person team, with three developers, from the ideology and mascot through to launch',
+        'Mascot at the center: looping animation in Hero and About, and a desktop hover that sends the character flying',
+        'Scroll upward into the FLIP THE MARKET climax, with a stack of coins in tokenomics',
+        'Typewriter copy and a frosted-glass bottom navigation',
+        'On mobile, the copy flows around the mascot',
+        'A JOIN FAIRLAUNCH window as the step into launch',
+        'WebM animation, plus animated WebP for Safari and iOS',
+      ],
+      result: [
+        'A brand with a point of view, not another crypto template',
+        'An interface the team carried through to launch',
+        'Motion and the visual world, live on the site',
+      ],
+    },
+  },
   mintblister: {
     ua: {
       title: 'MintBlister', tag: 'Telegram Mini App · Hot Wheels / Matchbox',
